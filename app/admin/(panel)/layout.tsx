@@ -32,6 +32,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
         { href: '/admin/content', label: 'Website Text', icon: 'content' },
         { href: '/admin/catalog', label: 'Makes & Models', icon: 'catalog' },
         { href: '/admin/reviews', label: 'Google Reviews', icon: 'reviews' },
+        { href: '/admin/profile', label: 'My Profile', icon: 'profile' },
       ]}
       user={{ name: profile.full_name || profile.email, email: profile.email }}
       signOutRedirect="/admin/login"

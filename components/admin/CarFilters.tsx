@@ -62,8 +62,8 @@ export function CarFilters({
         <Button type="submit" variant="secondary" loading={pending}>Search</Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Select value={current.lister} onChange={(e) => go({ lister: e.target.value })} aria-label="Filter by lister">
-          <option value="">All listers</option>
+        <Select value={current.lister} onChange={(e) => go({ lister: e.target.value })} aria-label="Filter by owner">
+          <option value="">All owners</option>
           {listers.map((l) => (
             <option key={l.id} value={l.id}>{l.full_name || l.email}</option>
           ))}

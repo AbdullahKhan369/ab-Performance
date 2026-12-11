@@ -34,6 +34,8 @@ export interface CarFormProps {
   actor: 'lister' | 'admin';
   car?: CarWithRelations;
   listerId?: string;
+  /** Admin create: owner preselected in the dropdown (the signed-in admin). */
+  defaultOwnerId?: string;
   listers?: { id: string; full_name: string; email: string }[];
   afterSaveHref: string;
   cancelHref: string;
@@ -78,7 +80,7 @@ interface Action {
   confirm?: 'sold' | 'draft';
 }
 
-export function CarForm({ mode, actor, car, listerId, listers = [], afterSaveHref, cancelHref, defaultDeposit }: CarFormProps) {
+export function CarForm({ mode, actor, car, listerId, defaultOwnerId, listers = [], afterSaveHref, cancelHref, defaultDeposit }: CarFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const supabase = useMemo(() => createClient(), []);
@@ -86,7 +88,9 @@ export function CarForm({ mode, actor, car, listerId, listers = [], afterSaveHre
   const needsOwner = actor === 'admin' && mode === 'create';
 
   const [carId] = useState<string>(() => car?.id ?? newUuid());
-  const [values, setValues] = useState<CarFormValues>(() => (car ? valuesFromCar(car) : emptyCarFormValues(defaultDeposit)));
+  const [values, setValues] = useState<CarFormValues>(() =>
+    car ? valuesFromCar(car) : { ...emptyCarFormValues(defaultDeposit), owner_id: defaultOwnerId ?? '' },
+  );
   const [makeName, setMakeName] = useState(car?.make?.name ?? '');
   const [modelName, setModelName] = useState(car?.model?.name ?? '');
   const [titleTouched, setTitleTouched] = useState<boolean>(() =>

@@ -7,6 +7,7 @@ import { CarForm } from '@/components/car-form/CarForm';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CAR_SELECT } from '@/lib/constants';
 import { sortedImages } from '@/lib/format';
+import { toOwnerOptions, type OwnerRow } from '@/lib/owners';
 import { createClient } from '@/lib/supabase/server';
 import type { CarWithRelations } from '@/types/database';
 
@@ -19,7 +20,7 @@ export default async function AdminEditCarPage({ params }: { params: { id: strin
 
   const [carRes, listersRes] = await Promise.all([
     supabase.from('cars').select(CAR_SELECT).eq('id', params.id).maybeSingle(),
-    supabase.from('profiles').select('id, full_name, email, is_active').eq('role', 'lister').order('full_name', { ascending: true }),
+    supabase.from('profiles').select('id, full_name, email, is_active, role').in('role', ['admin', 'lister']),
   ]);
 
   if (carRes.error || listersRes.error) {
@@ -34,7 +35,7 @@ export default async function AdminEditCarPage({ params }: { params: { id: strin
 
   const raw = carRes.data as unknown as CarWithRelations;
   const car: CarWithRelations = { ...raw, images: sortedImages(raw.images ?? []) };
-  const listers = (listersRes.data ?? []) as OwnerOption[];
+  const listers = toOwnerOptions((listersRes.data ?? []) as OwnerRow[]) as OwnerOption[];
 
   return (
     <>

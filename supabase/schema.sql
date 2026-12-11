@@ -86,7 +86,7 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles p
-    where p.id = lid and p.role = 'lister' and p.is_active
+    where p.id = lid and p.role in ('admin', 'lister') and p.is_active
   );
 $$;
 

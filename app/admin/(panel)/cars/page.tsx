@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Pagination } from '@/components/ui/Pagination';
 import { CAR_STATUSES, SORT_OPTIONS } from '@/lib/constants';
+import { toOwnerOptions, type OwnerRow } from '@/lib/owners';
 import { createClient } from '@/lib/supabase/server';
 import type { CarStatus } from '@/types/database';
 
@@ -65,7 +66,7 @@ export default async function AdminCarsPage({ searchParams }: { searchParams: Se
 
   const [result, listersRes, makesRes] = await Promise.all([
     query.range(from, from + ADMIN_PAGE_SIZE - 1),
-    supabase.from('profiles').select('id, full_name, email').eq('role', 'lister').order('full_name', { ascending: true }),
+    supabase.from('profiles').select('id, full_name, email, role').in('role', ['admin', 'lister']),
     supabase.from('makes').select('id, name').order('name', { ascending: true }),
   ]);
 
@@ -107,7 +108,7 @@ export default async function AdminCarsPage({ searchParams }: { searchParams: Se
     <>
       <PageHeader
         title="Cars"
-        description="Every car from every lister."
+        description="Every car, from admins and staff."
         actions={
           <Link href="/admin/cars/new" className={buttonVariants({ variant: 'primary' })}>
             <Plus className="h-4 w-4" aria-hidden="true" />Add car
@@ -115,7 +116,7 @@ export default async function AdminCarsPage({ searchParams }: { searchParams: Se
         }
       />
       <CarFilters
-        listers={(listersRes.data ?? []) as { id: string; full_name: string; email: string }[]}
+        listers={toOwnerOptions((listersRes.data ?? []) as OwnerRow[])}
         makes={(makesRes.data ?? []) as { id: string; name: string }[]}
         current={{ q, lister, status, make, featured, sort }}
       />

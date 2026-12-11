@@ -66,7 +66,7 @@ export function StepBasics({
     <div className="space-y-5">
       {needsOwner && (
         <Field
-          label="Owner (lister)"
+          label="Owner"
           htmlFor="car-owner"
           required
           error={errors.owner_id}
@@ -80,7 +80,7 @@ export function StepBasics({
             disabled={disabled || ownerLocked}
             onChange={(e) => set('owner_id', e.target.value)}
           >
-            <option value="">Select a lister</option>
+            <option value="">Select an owner</option>
             {listers.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.full_name || l.email} ({l.email})
